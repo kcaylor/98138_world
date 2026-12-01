@@ -211,12 +211,12 @@ def _time(v: Any, where: str) -> datetime:
         raise _Invalid(where, "is not a valid date and time")
 
 
-def _price(v: Any, where: str) -> Decimal:
+def _price(v: Any, where: str, allow_zero: bool = False) -> Decimal:
     if not isinstance(v, str) or not _PRICE_RE.match(v):
         raise _Invalid(where, "must be a decimal string with up to 4 places (for example \"0.0385\")")
     d = Decimal(v)
-    if d <= 0:
-        raise _Invalid(where, "must be greater than 0")
+    if d < 0 or (d == 0 and not allow_zero):
+        raise _Invalid(where, "must be 0 or more" if allow_zero else "must be greater than 0")
     return d
 
 
@@ -224,7 +224,9 @@ def _figures(v: Any, where: str) -> Optional[GuideFigures]:
     if v is None:
         return None
     o = _obj(v, where, FIGURE_KEYS)
-    p = {k: _price(o[k], f"{where}.{k}") for k in PRICE_KEYS}
+    # A lowest sale of 0.0000 is real BrickLink data (a lot sold for nothing, for example in a
+    # bundle; seen for 3070b Black on 2026-12-01); the averages and the highest stay above 0.
+    p = {k: _price(o[k], f"{where}.{k}", allow_zero=(k == "min_price")) for k in PRICE_KEYS}
     units = _int(o["unit_quantity"], f"{where}.unit_quantity", 1)
     total = _int(o["total_quantity"], f"{where}.total_quantity", 1)
     if total < units:

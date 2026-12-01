@@ -126,7 +126,8 @@ once the `A`/`AAAA` records resolve to Fly.
 
 ## Updating the site
 
-Commit, then `fly deploy --build-arg GIT_COMMIT=$(git rev-parse HEAD)`. Every deploy rebuilds all
+Commit, then `fly deploy --build-arg GIT_COMMIT=$(git rev-parse HEAD)` (add the prices build
+argument from "Refreshing prices" to keep the price estimates). Every deploy rebuilds all
 variants from the pinned datasets; the files only change when the code, recipes or datasets do
 (timestamps inside JSON and PDFs aside).
 
@@ -136,25 +137,41 @@ Useful: `fly logs` (startup and errors; access logs are off for privacy), `fly s
 
 ## Refreshing prices
 
-Prices are only as fresh as the committed snapshot; pages say so once it is older than 90 days at
-build time. Before a deploy that should carry new prices, on a machine whose IP the BrickLink API
-token allows (specs/011-price-estimates/quickstart.md §4–5):
+Map pages show two whole-dollar estimates per map (every piece; on top of one kit), never a price
+per part. The BrickLink API Terms of Use (https://www.bricklink.com/v3/terms_of_use_api.page) limit
+how long item information may be stored and shown, so the snapshot with per-part prices
+(`cli/src/lego_image_processor/data/bricklink_price_guide.json`) is **git-ignored**: it is fetched
+fresh before a deploy, read by the Docker build stage, and never committed, served or copied into
+the runtime image. Refresh and redeploy about once a week (project owner, 2026-12-01).
+
+The four credentials live in the project's 1Password vault; `cli/bricklink.op.env` holds only
+`op://` references to them, which `op run` (1Password CLI) resolves for the one command. Give `op`
+the project's service account token (`OP_SERVICE_ACCOUNT_TOKEN`), or sign in to the CLI with an
+account that can read the vault. Without 1Password, export the four `BRICKLINK_*` variables
+yourself and drop the `op run … --` prefix. The token's IP and mask on BrickLink's API registration
+page must allow this machine's public IP (exit 7 `TOKEN_IP_MISMATCHED` otherwise; IP 0.0.0.0 with
+mask 0.0.0.0 allows any address).
 
 ```bash
 cd cli
-export BRICKLINK_CONSUMER_KEY=… BRICKLINK_CONSUMER_SECRET=… BRICKLINK_TOKEN_VALUE=… BRICKLINK_TOKEN_SECRET=…
-poetry run lego-image-processor parts prices fetch -o src/lego_image_processor/data/bricklink_price_guide.json
+export OP_SERVICE_ACCOUNT_TOKEN=…      # the 1Password service account token; never commit it
+op run --env-file bricklink.op.env -- poetry run lego-image-processor parts prices fetch -o /tmp/smoke.json --lot 98138:140
+op run --env-file bricklink.op.env -- poetry run lego-image-processor parts prices fetch -o src/lego_image_processor/data/bricklink_price_guide.json
 # if it stops: rerun the same command with --resume
-git status          # the snapshot only; never a *.progress.json
-poetry run pytest tests/unit/prices/test_packaged_snapshot.py
-git add src/lego_image_processor/data/bricklink_price_guide.json && git commit
+poetry run pytest tests/unit/prices/test_packaged_snapshot.py   # complete, covers every bundled recipe
+git status --short                                               # the snapshot must not appear
+cd ..
+fly deploy --build-arg GIT_COMMIT=$(git rev-parse HEAD) \
+  --build-arg PREBUILD_PRICES="--prices cli/src/lego_image_processor/data/bricklink_price_guide.json"
 ```
 
-Then deploy as above. The credentials never go into the repository, the image or Fly secrets.
+A deploy without that build argument builds the site with no price panel. The credentials never go
+into the repository, the image or Fly secrets.
+
 To check the site build locally without the network:
 `python -m web98138.prebuild --out /tmp/site --prices cli/tests/fixtures/prices/bricklink_price_guide.json`
 (`--no-prices` builds pages without the price panel; `--allow-partial-prices` accepts a partial
-snapshot, and the pages then say it is partial). Neither option is used by the `Dockerfile`.
+snapshot, and the pages then say it is partial).
 
 ## Smoke test with Docker (optional, for anyone with Docker)
 

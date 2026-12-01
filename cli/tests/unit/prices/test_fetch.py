@@ -120,6 +120,15 @@ def test_no_sales_is_null_and_stock_fallback(tmp_path):
     assert earth.sold is None and earth.stock is not None and earth.basis == "stock"
 
 
+def test_lowest_sale_of_zero_is_kept(tmp_path):
+    # BrickLink reports min_price 0.0000 when a lot sold for nothing (3070b Black, 2026-12-01).
+    time = FakeTime()
+    body = json.loads(fixture("price_4073_1_sold.json"))
+    body["data"]["min_price"] = "0.0000"
+    result, _, _ = run(tmp_path, opener=FakeBrickLink({g("sold", *WHITE): [Reply(200, body)]}, time=time), time=time)
+    assert result.snapshot.lots[0].sold.min_price == Decimal("0")
+
+
 def test_more_than_four_places_rounded_half_up(tmp_path):
     time = FakeTime()
     body = json.loads(fixture("price_4073_1_sold.json"))
@@ -131,7 +140,7 @@ def test_more_than_four_places_rounded_half_up(tmp_path):
 @pytest.mark.parametrize("mutate, words", [
     (lambda d: d["data"].pop("qty_avg_price"), "qty_avg_price"),
     (lambda d: d["data"].__setitem__("currency_code", "EUR"), "currency"),
-    (lambda d: d["data"].__setitem__("min_price", "0.0000"), "min_price"),
+    (lambda d: d["data"].__setitem__("max_price", "0.0000"), "max_price"),
     (lambda d: d["data"].__setitem__("qty_avg_price", "9.0000"), "qty_avg_price"),
 ])
 def test_unexpected_data_stops_with_exit_5(tmp_path, mutate, words):

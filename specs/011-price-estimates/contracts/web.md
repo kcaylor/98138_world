@@ -20,7 +20,7 @@ echo=print, prices_path=None, with_prices=True, allow_partial_prices=False, toda
 
 Errors (exit 1, `PrebuildError`, nothing served is changed): no packaged snapshot ("no price
 snapshot is packaged (lego_image_processor/data/bricklink_price_guide.json); run `parts prices
-fetch` and commit it, or build with --no-prices"); invalid snapshot (the `SnapshotError` text);
+fetch` first, or build with --no-prices"); invalid snapshot (the `SnapshotError` text);
 partial snapshot without `--allow-partial-prices`.
 
 Never opens the network for prices; `--fetch` is still datasets only.
@@ -36,8 +36,8 @@ Top level, once (present iff built with prices):
                "complete": true, "lots": 19},
   "source": {"title": "BrickLink price guide (BrickLink API)", "url": "https://www.bricklink.com"},
   "basis": "Average price of new parts sold on BrickLink in the last 6 months (quantity-weighted), US dollars; range from the lowest to the highest sale. Lots with no sales use the current for-sale average.",
-  "estimate_note": "Estimate only; excludes shipping, fees and taxes; prices vary by seller and over time.",
-  "attribution": "Price data: BrickLink price guide (bricklink.com). BrickLink is a trademark of LEGO BrickLink, Inc. Not endorsed by BrickLink.",
+  "estimate_note": "Rough estimate only, not a quote or a current build cost: totals from average past BrickLink sales, refreshed from time to time; excludes shipping, fees and taxes; prices vary by seller and over time.",
+  "attribution": "Price data: BrickLink price guide (bricklink.com). The term 'BrickLink' is a trademark of the LEGO Group BrickLink. This application uses the BrickLink API but is not endorsed or certified by LEGO BrickLink, Inc.",
   "staleness": {"as_of": "2026-12-05", "age_days": 4, "threshold_days": 90, "stale": false}
 }
 ```
@@ -78,8 +78,8 @@ Estimated cost
   Prices from 2026-12-01: <basis>. Source: <a href="https://www.bricklink.com">BrickLink price guide</a>.
   These prices are from 2026-12-01 and may be out of date.     (when staleness.stale)
   The price snapshot is partial.                               (when snapshot.complete is false)
-  Estimate only; excludes shipping, fees and taxes; prices vary by seller and over time.
-  Price data: BrickLink price guide (bricklink.com). BrickLink is a trademark of LEGO BrickLink, Inc. Not endorsed by BrickLink.
+  Rough estimate only, not a quote or a current build cost: totals from average past BrickLink sales, refreshed from time to time; excludes shipping, fees and taxes; prices vary by seller and over time.
+  Price data: BrickLink price guide (bricklink.com). The term 'BrickLink' is a trademark of the LEGO Group BrickLink. This application uses the BrickLink API but is not endorsed or certified by LEGO BrickLink, Inc.
 ```
 
 Whole dollars come from the manifest integers; a Jinja filter `usd` only adds `$` and thousands

@@ -9,17 +9,19 @@ def test_disclaimer_is_the_project_disclaimer():
 
 
 def test_attribution_names_lego_bricklink_and_denies_endorsement():
-    assert w.ATTRIBUTION == ("Price data: BrickLink price guide (bricklink.com). BrickLink is a "
-                             "trademark of LEGO BrickLink, Inc. Not endorsed by BrickLink.")
+    # The notice the BrickLink API Terms of Use require, verbatim (terms_of_use_api.page, 2026-12-01).
+    assert w.ATTRIBUTION == ("Price data: BrickLink price guide (bricklink.com). The term 'BrickLink' "
+                             "is a trademark of the LEGO Group BrickLink. This application uses the "
+                             "BrickLink API but is not endorsed or certified by LEGO BrickLink, Inc.")
     text = w.ATTRIBUTION.lower()
-    assert "endorsed by bricklink" in text
-    assert text.count("endorsed by bricklink") == text.count("not endorsed by bricklink")
+    assert "not endorsed or certified by lego bricklink, inc." in text
     assert "bricklink corporation" not in text
 
 
 def test_estimate_note():
-    assert w.ESTIMATE_NOTE == ("Estimate only; excludes shipping, fees and taxes; prices vary by "
-                               "seller and over time.")
+    assert w.ESTIMATE_NOTE == ("Rough estimate only, not a quote or a current build cost: totals "
+                               "from average past BrickLink sales, refreshed from time to time; "
+                               "excludes shipping, fees and taxes; prices vary by seller and over time.")
 
 
 def test_basis_text_covers_every_basis():

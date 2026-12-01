@@ -42,9 +42,8 @@ Incomplete: 312 pieces in 1 color could not be priced:                          
   plate 6141 Dark Brown (LEGO 308): not in the price snapshot; 312 pieces
   Hint: fetch every cited color with: lego-image-processor parts prices fetch --all-colors
 Priced from current for-sale listings (no sales in 6 months): tile Vibrant Coral (LEGO 353)
-Estimate only; excludes shipping, fees and taxes; prices vary by seller and over time.
-Price data: BrickLink price guide (bricklink.com). BrickLink is a trademark of LEGO BrickLink, Inc.
-Not endorsed by BrickLink.
+Rough estimate only, not a quote or a current build cost: totals from average past BrickLink sales, refreshed from time to time; excludes shipping, fees and taxes; prices vary by seller and over time.
+Price data: BrickLink price guide (bricklink.com). The term 'BrickLink' is a trademark of the LEGO Group BrickLink. This application uses the BrickLink API but is not endorsed or certified by LEGO BrickLink, Inc.
 Not affiliated with or endorsed by The LEGO Group.
 ```
 
@@ -98,9 +97,8 @@ Wrote price snapshot PATH: 19 lots (complete); priced from sales 18, from stock 
 Largest changes in unit average since 2026-09-01:
   tile 98138 Vibrant Coral (353): $0.0712 -> $0.0950 (+33.4%)
   ...                                                   (up to 5 lines; "first snapshot" when none)
-Review the file, then commit it.
-Price data: BrickLink price guide (bricklink.com). BrickLink is a trademark of LEGO BrickLink, Inc.
-Not endorsed by BrickLink.
+Review the file; keep it local (BrickLink API Terms of Use), do not publish it.
+Price data: BrickLink price guide (bricklink.com). The term 'BrickLink' is a trademark of the LEGO Group BrickLink. This application uses the BrickLink API but is not endorsed or certified by LEGO BrickLink, Inc.
 Not affiliated with or endorsed by The LEGO Group.
 ```
 

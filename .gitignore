@@ -71,3 +71,7 @@ web/site-output/
 
 # Feature 011: price fetch progress files (never committed)
 *.progress.json
+# The real BrickLink price snapshot (per-part prices) stays local: the BrickLink API Terms of Use
+# limit storing and showing item prices, so only whole-map estimates are published (owner,
+# 2026-12-01). The deploy passes it to the Docker build (docs/deploy.md "Refreshing prices").
+cli/src/lego_image_processor/data/bricklink_price_guide.json

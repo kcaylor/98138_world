@@ -10,11 +10,11 @@
       {"id": "bricklink-api-errors", "title": "BrickLink API: Error handling",
        "url": "https://www.bricklink.com/v3/api.page?page=error-handling"},
       {"id": "bricklink-api-terms", "title": "BrickLink API Terms of Use",
-       "url": "https://www.bricklink.com/v3/api.page?page=terms"}
+       "url": "https://www.bricklink.com/v3/terms_of_use_api.page"}
     ],
-    "accessed": "2026-11-22",
-    "checked": false,
-    "note": "bricklink.com was in maintenance on 2026-11-22; values from the documented API, to be checked against the live pages before the first fetch.",
+    "accessed": "2026-12-01",
+    "checked": true,
+    "note": "Checked on 2026-12-01 against the live API pages (General Notes: base URL; Authentication: OAuth 1.0, HMAC-SHA1, realm \"\"; Error Handling; Get Price Guide: GET /items/{type}/{no}/price, type PART, guide_type sold|stock, new_or_used, currency_code, vat) and the API Terms of Use (5,000 calls per day by default), and by a live one-lot fetch.",
     "disclaimer": "Not affiliated with or endorsed by The LEGO Group."
   },
   "base_url": "https://api.bricklink.com/api/store/v1",

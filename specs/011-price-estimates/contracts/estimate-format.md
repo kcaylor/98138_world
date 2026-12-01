@@ -57,8 +57,8 @@ decimal strings: unit and line values exact (up to 4 places), totals at 2 places
     }
   },
   "notes": ["One kit covers every piece."],
-  "estimate_note": "Estimate only; excludes shipping, fees and taxes; prices vary by seller and over time.",
-  "attribution": "Price data: BrickLink price guide (bricklink.com). BrickLink is a trademark of LEGO BrickLink, Inc. Not endorsed by BrickLink.",
+  "estimate_note": "Rough estimate only, not a quote or a current build cost: totals from average past BrickLink sales, refreshed from time to time; excludes shipping, fees and taxes; prices vary by seller and over time.",
+  "attribution": "Price data: BrickLink price guide (bricklink.com). The term 'BrickLink' is a trademark of the LEGO Group BrickLink. This application uses the BrickLink API but is not endorsed or certified by LEGO BrickLink, Inc.",
   "disclaimer": "Not affiliated with or endorsed by The LEGO Group."
 }
 ```

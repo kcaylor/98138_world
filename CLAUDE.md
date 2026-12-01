@@ -118,10 +118,18 @@ price guide snapshot (`data/bricklink_price_guide.json`, or `--prices FILE`; 6-m
 average, USD, min–max range, stock fallback, otherwise unpriced and incomplete). `parts prices
 fetch -o FILE` (maintainer, the only command that calls BrickLink) reads OAuth 1.0 credentials
 from `BRICKLINK_CONSUMER_KEY`, `_CONSUMER_SECRET`, `_TOKEN_VALUE`, `_TOKEN_SECRET`, never
-written or logged; the API details are cited in `data/bricklink_api.json` (`checked: false` until
-the owner verifies them). Code: `prices/` (`parts` never imports it). Tests use the synthetic
-snapshot `cli/tests/fixtures/prices/` and mocked HTTP. The web prebuild requires a complete
-committed snapshot (`--prices FILE`, `--no-prices`, `--allow-partial-prices`) and writes
+written or logged; the project keeps them in 1Password and `cli/bricklink.op.env` holds only
+`op://` references (`op run --env-file bricklink.op.env -- …`, service account token in
+`OP_SERVICE_ACCOUNT_TOKEN`). The API details are cited in `data/bricklink_api.json` (checked by the
+owner on 2026-12-01 against the live API pages and the API Terms of Use). The real snapshot is
+git-ignored and never published: the BrickLink API Terms of Use limit storing and showing item
+prices, so the site shows only whole-map estimates, refreshed about weekly, with the terms'
+required notice (`prices/wording.py` ATTRIBUTION, verbatim; owner, 2026-12-01). Code: `prices/`
+(`parts` never imports it). Tests use the synthetic snapshot `cli/tests/fixtures/prices/` and
+mocked HTTP. The web prebuild needs a complete snapshot (`--prices FILE`, `--no-prices`,
+`--allow-partial-prices`); the Dockerfile defaults to `--no-prices` and a deploy with prices passes
+`--build-arg PREBUILD_PRICES="--prices cli/src/lego_image_processor/data/bricklink_price_guide.json"`
+(docs/deploy.md "Refreshing prices"). It writes
 `variants[].estimates.full`/`.one_kit` and a top-level `prices` block into the manifest; map pages
 show both in whole dollars computed by the library.
 

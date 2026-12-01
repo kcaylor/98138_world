@@ -131,7 +131,7 @@ def test_summary_first_snapshot():
     assert out[0] == ("Wrote price snapshot data/x.json: 18 lots (complete); priced from sales 17, "
                       "from stock only 1, unpriced 0.")
     assert out[1] == "Largest changes in unit average: none (first snapshot)."
-    assert out[-3:] == ["Review the file, then commit it.", ATTRIBUTION, DISCLAIMER]
+    assert out[-3:] == ["Review the file; keep it local (BrickLink API Terms of Use), do not publish it.", ATTRIBUTION, DISCLAIMER]
 
 
 def test_summary_largest_changes():
@@ -151,7 +151,7 @@ def test_summary_largest_changes():
     assert out[2] == "  tile 98138 Vibrant Coral (353): $0.0712 -> $0.0950 (+33.4%)"
     assert out[3] == "  tile 98138 Earth Blue (140): $0.0500 -> $0.0450 (-10.0%)"
     assert out[4] == "  plate 6141 White (1): $0.0400 -> $0.0400 (0.0%)"
-    assert out[5] == "Review the file, then commit it."
+    assert out[5] == "Review the file; keep it local (BrickLink API Terms of Use), do not publish it."
 
 
 def test_summary_partial():

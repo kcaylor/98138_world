@@ -34,6 +34,14 @@ Feature 010 rewrote it on main (6f300dc, kit-only sites). Feature 017 rewrote it
 same procedure, when main 6f300dc was merged into it (2026-11-25): main's sites (an unmodified
 export of 6f300dc) reproduced main's file exactly, and the merged tree's sites differed from them,
 on every kit page of A-E, only by the items listed above; then this writer on kit-only sites.
+
+On 2026-12-01 (project owner's decision; branch prices-snapshot) the price panel took the BrickLink
+API Terms of Use notice and a clearer estimate note (prices/wording.py ATTRIBUTION, ESTIMATE_NOTE).
+Only the 15 ``page`` digests were replaced, in place. Proof: with the previous wording.py and price
+fixtures put back, every other change of that branch passed this test and
+test_routes.py::test_kit_pages_change_only_by_the_winkel_link against the previous file; with the
+new wording, a run of this writer differed from the previous file only in those 15 page digests
+(besides the template-variant items this file never holds).
 """
 
 from __future__ import annotations

@@ -186,7 +186,7 @@ def estimate_summary_line(report: EstimateReport) -> str:
 
 UNCHECKED_NOTE = ("Note: BrickLink API details in bricklink_api.json are not yet checked against the "
                   "live documentation.")
-REVIEW_TEXT = "Review the file, then commit it."
+REVIEW_TEXT = "Review the file; keep it local (BrickLink API Terms of Use), do not publish it."
 
 
 def _guide_count(figures, what: str) -> str:

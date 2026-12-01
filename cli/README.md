@@ -546,16 +546,20 @@ lego-image-processor parts estimate elev.json --prices tests/fixtures/prices/bri
 Prices older than `--stale-days` (default 90) at `--as-of` (default today, UTC) print a warning;
 incomplete, stale or partial estimates still exit 0. The JSON is a pure function of the layout,
 the snapshot, `--as-of` and `--stale-days` (format: `specs/011-price-estimates/contracts/
-estimate-format.md`). Estimate only; excludes shipping, fees and taxes; prices vary by seller and
-over time. Price data: BrickLink price guide (bricklink.com). BrickLink is a trademark of LEGO
-BrickLink, Inc. Not endorsed by BrickLink.
+estimate-format.md`). Rough estimate only, not a quote or a current build cost: totals from
+average past BrickLink sales, refreshed from time to time; excludes shipping, fees and taxes;
+prices vary by seller and over time. Price data: BrickLink price guide (bricklink.com). The term
+'BrickLink' is a trademark of the LEGO Group BrickLink. This application uses the BrickLink API but
+is not endorsed or certified by LEGO BrickLink, Inc.
 
 **Refreshing the snapshot (maintainer, online).** `parts prices fetch` is the only command that
 calls BrickLink. It reads OAuth 1.0 credentials from `BRICKLINK_CONSUMER_KEY`,
 `BRICKLINK_CONSUMER_SECRET`, `BRICKLINK_TOKEN_VALUE` and `BRICKLINK_TOKEN_SECRET` (never printed,
 logged or written) and makes two price-guide requests (sold, stock) per lot, one per second. The
-API base URL and parameters are cited reference data (`data/bricklink_api.json`, `checked: false`
-until the owner verifies them against the live documentation).
+API base URL and parameters are cited reference data (`data/bricklink_api.json`, checked against
+the live documentation). The project keeps the credentials in 1Password: `bricklink.op.env` holds
+`op://` references only, so prefix the commands below with `op run --env-file bricklink.op.env --`
+(with `OP_SERVICE_ACCOUNT_TOKEN` set or the `op` CLI signed in).
 
 ```bash
 lego-image-processor parts prices fetch -o /tmp/smoke.json --lot 98138:140      # one-lot smoke check
@@ -570,7 +574,9 @@ saved per lot to `<output stem>.progress.json` (git- and docker-ignored); on a s
 untouched unless `--write-partial`, and `--resume` fetches only the rest. Exit codes: 1 input or
 missing variable, 5 network/API failure after retries or the daily limit, 7 credentials rejected
 (for example the token's IP address setting), 130 Ctrl-C. The summary lists the largest unit-price
-changes since the previous snapshot; review the file, then commit it.
+changes since the previous snapshot; review the file and keep it local: the BrickLink API Terms of
+Use limit storing and showing item prices, so the project never commits or publishes it
+(`.gitignore`).
 
 ### Build sheets
 

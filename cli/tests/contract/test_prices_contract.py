@@ -11,6 +11,7 @@ from lego_image_processor.cli.main import cli
 from lego_image_processor.kit import load_official_design
 from lego_image_processor.kit.source import DISCLAIMER
 from lego_image_processor.prices import wording
+from lego_image_processor.prices.api_config import load_api_config
 
 from ..unit.parts.layouts import LAND_ELEVATION, make_grid
 
@@ -232,12 +233,14 @@ def test_fetch_named_lots(runner, api, tmp_path):
     snap = json.loads(out.read_text())
     assert snap["lot_set"] == {"kind": "named", "recipes": [], "count": 2} and snap["complete"] is True
     lines = r.output.splitlines()
-    assert lines[0] == ("Note: BrickLink API details in bricklink_api.json are not yet checked against "
-                        "the live documentation.")
-    assert lines[1].startswith("[1/2] plate 6141 White (BrickLink 4073 / White, color 1): sold ")
-    assert lines[2].startswith("[2/2] tile 98138 Earth Blue (BrickLink 98138 / Dark Blue, color 63)")
+    # The note only while the packaged API details are unchecked (checked by the owner 2026-12-01).
+    assert lines[0].startswith("Note: BrickLink API details") is (not load_api_config().checked)
+    if not load_api_config().checked:
+        lines = lines[1:]
+    assert lines[0].startswith("[1/2] plate 6141 White (BrickLink 4073 / White, color 1): sold ")
+    assert lines[1].startswith("[2/2] tile 98138 Earth Blue (BrickLink 98138 / Dark Blue, color 63)")
     assert any(l.startswith(f"Wrote price snapshot {out}: 2 lots (complete);") for l in lines)
-    assert "Review the file, then commit it." in lines and wording.ATTRIBUTION in lines
+    assert "Review the file; keep it local (BrickLink API Terms of Use), do not publish it." in lines and wording.ATTRIBUTION in lines
     assert _last(r.output) == DISCLAIMER
     assert leaks(r.output + out.read_text(), api.opener) == []
 

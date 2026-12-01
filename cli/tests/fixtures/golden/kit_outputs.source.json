@@ -49,5 +49,15 @@
   },
   "license": "Derived from the project's own outputs; the dataset fixtures keep their sources' licenses (see each tests/fixtures/datasets/*.source.json).",
   "disclaimer": "Not affiliated with or endorsed by The LEGO Group.",
-  "sha256": "36b21ee207010d0a127f345d2c38004d6d0489f4e7a9feb301b54b7593e043db"
+  "amended": [
+    {
+        "on": "2026-12-01",
+        "by": "the BrickLink price snapshot work (branch prices-snapshot), on the project owner's decision of 2026-12-01",
+        "reason": "the BrickLink API Terms of Use notice (prices/wording.py ATTRIBUTION, verbatim from bricklink.com/v3/terms_of_use_api.page) and a clearer estimate note (ESTIMATE_NOTE) change every estimate.json and estimate.txt, and the synthetic price fixture that records both changes its SHA-256 (38f9aea8... to e4a2888a..., regenerated with tools/fixtures011/make_price_fixture.py)",
+        "changed": "inputs.prices.sha256 and the 48 estimate digests (24 estimate.json, 24 estimate.txt), edited in place; no other entry touched",
+        "proof": "the 526 rebuilt output files were compared with the previous file: 478 identical, and the other 48 identical byte for byte once the old ATTRIBUTION and ESTIMATE_NOTE and the old fixture SHA-256 (in full and as its 8-character prefix) were put back",
+        "previous_sha256": "36b21ee207010d0a127f345d2c38004d6d0489f4e7a9feb301b54b7593e043db"
+    }
+  ],
+  "sha256": "c06c6aebe54996cf195c67d89906be9b386d78160ee48a8998e56585a79bf75a"
 }
