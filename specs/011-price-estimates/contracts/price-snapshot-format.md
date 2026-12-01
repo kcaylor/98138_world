@@ -55,8 +55,8 @@ illustrative.
       "error": null
     }
   ],
-  "attribution": "Price data: BrickLink price guide (bricklink.com). BrickLink is a trademark of LEGO BrickLink, Inc. Not endorsed by BrickLink.",
-  "estimate_note": "Estimate only; excludes shipping, fees and taxes; prices vary by seller and over time.",
+  "attribution": "Price data: BrickLink price guide (bricklink.com). The term 'BrickLink' is a trademark of the LEGO Group BrickLink. This application uses the BrickLink API but is not endorsed or certified by LEGO BrickLink, Inc.",
+  "estimate_note": "Rough estimate only, not a quote or a current build cost: totals from average past BrickLink sales, refreshed from time to time; excludes shipping, fees and taxes; prices vary by seller and over time.",
   "disclaimer": "Not affiliated with or endorsed by The LEGO Group."
 }
 ```
@@ -70,7 +70,7 @@ Rules (validated by `load_snapshot`, `SnapshotError` names the JSON path):
   names, `bricklink.item_no` and `bricklink.color_id` equal the cited tables
   (`part_colors.json`, `part_numbers.json`).
 - `sold` / `stock`: an object or `null`. Prices are decimal strings matching
-  `^\d+(\.\d{1,4})?$`, each `> 0`; `min_price ≤ qty_avg_price ≤ max_price` and
+  `^\d+(\.\d{1,4})?$`, each `> 0` except `min_price`, which may be `0` (a lot sold for nothing; seen 2026-12-01); `min_price ≤ qty_avg_price ≤ max_price` and
   `min_price ≤ avg_price ≤ max_price`; `unit_quantity ≥ 1`, `total_quantity ≥ unit_quantity`.
 - `error`: `null` or `"not found"` (then `sold` and `stock` are `null`).
 - `retrieved_at` in `[started_at, finished_at]`; timestamps `YYYY-MM-DDTHH:MM:SSZ`.
@@ -96,7 +96,7 @@ Written by hand at implementation from the documentation (R3), not by a tool.
       {"id": "bricklink-api-errors", "title": "BrickLink API: Error handling",
        "url": "https://www.bricklink.com/v3/api.page?page=error-handling"},
       {"id": "bricklink-api-terms", "title": "BrickLink API Terms of Use",
-       "url": "https://www.bricklink.com/v3/api.page?page=terms"}
+       "url": "https://www.bricklink.com/v3/terms_of_use_api.page"}
     ],
     "accessed": "2026-11-22",
     "checked": false,

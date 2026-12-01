@@ -55,7 +55,8 @@ def test_valid_snapshot_loads(write_snapshot, snap_dict):
     (lambda d: d["lots"][0]["sold"].update(min_price="0.01000"), "lots[0].sold.min_price"),
     (lambda d: d["lots"][0]["sold"].update(min_price=0.01), "lots[0].sold.min_price"),
     (lambda d: d["lots"][0]["sold"].update(min_price="-0.01"), "lots[0].sold.min_price"),
-    (lambda d: d["lots"][0]["sold"].update(min_price="0"), "lots[0].sold.min_price"),
+    (lambda d: d["lots"][0]["sold"].update(qty_avg_price="0"), "lots[0].sold.qty_avg_price"),
+    (lambda d: d["lots"][0]["sold"].update(max_price="0"), "lots[0].sold.max_price"),
     (lambda d: d["lots"][0]["sold"].update(min_price="0.0500"), "lots[0].sold"),
     (lambda d: d["lots"][0]["sold"].update(max_price="0.0300"), "lots[0].sold"),
     (lambda d: d["lots"][0]["sold"].update(avg_price="0.6000"), "lots[0].sold"),
@@ -80,6 +81,13 @@ def test_valid_snapshot_loads(write_snapshot, snap_dict):
 def test_invalid_snapshots_are_rejected_naming_the_path(write_snapshot, snap_dict, mutate, where):
     mutate(snap_dict)
     _reject(write_snapshot, snap_dict, where)
+
+
+def test_lowest_sale_of_zero_is_valid(write_snapshot, snap_dict):
+    # BrickLink reports min_price 0.0000 when a lot sold for nothing (3070b Black, 2026-12-01).
+    snap_dict["lots"][0]["sold"].update(min_price="0.0000")
+    s = load_snapshot(write_snapshot(snap_dict))
+    assert s.lots[0].figures.min_price == Decimal("0")
 
 
 def test_not_found_lot_with_no_figures_is_valid(write_snapshot):
@@ -195,12 +203,13 @@ def test_fixture_generator_reproduces_identical_bytes(tmp_path):
                  "bricklink_price_guide_3070b.json", "bricklink_price_guide_3070b.source.json",
                  "bricklink_price_guide_plaque.json", "bricklink_price_guide_plaque.source.json"):
         assert (tmp_path / name).read_bytes() == (FIXTURE_DIR / name).read_bytes(), name
-    # feature 016 left the first fixture byte-identical (research R15)
+    # feature 016 left the first fixture byte-identical (research R15); the BrickLink terms notice
+    # and estimate note of 2026-12-01 changed only those two strings (was 38f9aea8...)
     assert hashlib.sha256((FIXTURE_DIR / "bricklink_price_guide.json").read_bytes()).hexdigest() == \
-        "38f9aea806e94683529a8be9b80d63f6f275448659c836d890cf376beaca9f35"
-    # and feature 017 (T071) left 016's 3070b fixture byte-identical
+        "e4a2888aca7fbbb89c12c8a1fdbbe23c7a5f77e8182624ef89d2aaa3aa927f31"
+    # and feature 017 (T071) left 016's 3070b fixture byte-identical (wording as above; was 013037b9...)
     assert hashlib.sha256((FIXTURE_DIR / "bricklink_price_guide_3070b.json").read_bytes()).hexdigest() == \
-        "013037b9a275d51f37eb7b978bac3ee600b1662c6cbbaf0d490d576c21ccc101"
+        "77e15d34b20319b55c3f74e9beb47cc0eb2bd89fdb390e4b0343ccdbb68a19f8"
 
 
 # --- the square tile (feature 016 T064) ----------------------------------------------------------

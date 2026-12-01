@@ -232,9 +232,10 @@ def test_about(client):
 
 # --- feature 011: estimated cost -----------------------------------------------------------
 
-ESTIMATE_NOTE = "Estimate only; excludes shipping, fees and taxes; prices vary by seller and over time."
-ATTRIBUTION = ("Price data: BrickLink price guide (bricklink.com). BrickLink is a trademark of "
-               "LEGO BrickLink, Inc. Not endorsed by BrickLink.")
+ESTIMATE_NOTE = "Rough estimate only, not a quote or a current build cost: totals from average past BrickLink sales, refreshed from time to time; excludes shipping, fees and taxes; prices vary by seller and over time."
+ATTRIBUTION = ("Price data: BrickLink price guide (bricklink.com). The term 'BrickLink' is a trademark "
+               "of the LEGO Group BrickLink. This application uses the BrickLink API but is not "
+               "endorsed or certified by LEGO BrickLink, Inc.")
 
 
 def _usd(n):
@@ -282,7 +283,7 @@ def test_price_panel(client, manifest):
             assert f"Prices from {p['snapshot']['retrieved_on']}" in text
             assert str(escape(p["basis"])) in html
             assert '<a href="https://www.bricklink.com">BrickLink price guide</a>' in html
-            assert ESTIMATE_NOTE in html and ATTRIBUTION in html
+            assert str(escape(ESTIMATE_NOTE)) in html and str(escape(ATTRIBUTION)) in html
             assert DISCLAIMER in html
             assert "may be out of date" not in html and "partial" not in text
     # the panel comes after the Parts panel and before the Lots table

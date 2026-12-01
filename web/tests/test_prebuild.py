@@ -257,7 +257,7 @@ def test_default_needs_the_packaged_snapshot(tmp_path, fixture_datasets, monkeyp
     monkeypatch.setattr(wording, "PACKAGED_SNAPSHOT_PATH", tmp_path / "absent.json")
     with pytest.raises(PrebuildError, match=r"no price snapshot is packaged \(lego_image_processor/"
                                             r"data/bricklink_price_guide.json\); run `parts prices "
-                                            r"fetch` and commit it, or build with --no-prices"):
+                                            r"fetch` first, or build with --no-prices"):
         _small_build(tmp_path, fixture_datasets, prices_path=None)
     assert not (tmp_path / "o" / "manifest.json").exists()
 

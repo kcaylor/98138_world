@@ -28,8 +28,12 @@ ENV GIT_COMMIT=${GIT_COMMIT}
 # MOD17A3 NPP GeoTIFF comes over plain HTTP, pinned by SHA-256, feature 012; GPCP and 60 NSIDC
 # sea-ice files are netCDF-4, read with h5py, feature 013), then builds
 # 8 maps x 5 combinations A-E plus 5 Winkel tripel variants (~270 MB, ~75 s plus downloads, peak ~650 MB RAM on the builder).
-# Prices (feature 011): until a complete BrickLink snapshot is committed, the site builds
-# without them. Once it is, deploy with --build-arg PREBUILD_PRICES= (or change this default).
+# Prices (feature 011): the BrickLink snapshot is fetched by the maintainer and kept out of git
+# (BrickLink API Terms of Use); only whole-map estimates reach /site, the snapshot itself stays in
+# this build stage. Without it the site builds with no price panel. To publish estimates, fetch a
+# fresh snapshot into the build context and deploy with
+#   --build-arg PREBUILD_PRICES="--prices cli/src/lego_image_processor/data/bricklink_price_guide.json"
+# (docs/deploy.md "Refreshing prices").
 ARG PREBUILD_PRICES=--no-prices
 RUN python -m web98138.prebuild --fetch --out /site ${PREBUILD_PRICES}
 

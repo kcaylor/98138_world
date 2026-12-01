@@ -11,10 +11,14 @@ from __future__ import annotations
 from ..kit.colors import DATA_DIR
 from ..kit.source import DISCLAIMER
 
-ATTRIBUTION = ("Price data: BrickLink price guide (bricklink.com). BrickLink is a trademark of "
-               "LEGO BrickLink, Inc. Not endorsed by BrickLink.")
-ESTIMATE_NOTE = ("Estimate only; excludes shipping, fees and taxes; prices vary by seller and over "
-                 "time.")
+# The notice the BrickLink API Terms of Use require, verbatim
+# (https://www.bricklink.com/v3/terms_of_use_api.page, read 2026-12-01).
+ATTRIBUTION = ("Price data: BrickLink price guide (bricklink.com). The term 'BrickLink' is a trademark "
+               "of the LEGO Group BrickLink. This application uses the BrickLink API but is not "
+               "endorsed or certified by LEGO BrickLink, Inc.")
+ESTIMATE_NOTE = ("Rough estimate only, not a quote or a current build cost: totals from average past "
+                 "BrickLink sales, refreshed from time to time; excludes shipping, fees and taxes; "
+                 "prices vary by seller and over time.")
 SOURCE_TITLE = "BrickLink price guide (BrickLink API)"
 SOURCE_PUBLISHER = "LEGO BrickLink, Inc."
 SOURCE_URL = "https://www.bricklink.com"

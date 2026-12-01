@@ -5,5 +5,5 @@
   "lots": "official 31203 layout's 10 lots; land-elevation plate colors except Dark Brown (LEGO 308); Medium Azur tile priced from stock only",
   "generator": "tools/fixtures011/make_price_fixture.py",
   "disclaimer": "Not affiliated with or endorsed by The LEGO Group.",
-  "sha256": "38f9aea806e94683529a8be9b80d63f6f275448659c836d890cf376beaca9f35"
+  "sha256": "e4a2888aca7fbbb89c12c8a1fdbbe23c7a5f77e8182624ef89d2aaa3aa927f31"
 }

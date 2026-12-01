@@ -8,8 +8,8 @@ parts list, a price, a sheet or a sticker itself (constitution VI). Each map get
 from the build in the recipe's default combination, under ``maps/<map>/stickers/kit-31203/`` (the
 kit template's id), and one per template variant, from that variant's build, under
 ``maps/<map>/stickers/<template-id>/`` (FR-020). Only ``--fetch`` uses the network,
-to download missing pinned datasets (verified by SHA-256); prices come from a committed snapshot
-file (feature 011), never from the network.
+to download missing pinned datasets (verified by SHA-256); prices come from a local snapshot
+file (feature 011; git-ignored, fetched by the maintainer), never from the network.
 
 Template variants (feature 016, contracts/web.md): besides the kit's combinations A, B and C, each
 map is built on every confirmed template the site offers (``TEMPLATES``; ``--templates`` narrows
@@ -85,7 +85,7 @@ class PrebuildError(RuntimeError):
 
 
 NO_PACKAGED_SNAPSHOT = ("no price snapshot is packaged (lego_image_processor/data/"
-                        "bricklink_price_guide.json); run `parts prices fetch` and commit it, or "
+                        "bricklink_price_guide.json); run `parts prices fetch` first, or "
                         "build with --no-prices")
 
 

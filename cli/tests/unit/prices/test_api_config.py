@@ -23,7 +23,7 @@ def test_packaged_file_loads():
     assert api.item_types == {"P": "PART"}
     assert api.oauth == {"version": "1.0", "signature_method": "HMAC-SHA1", "realm": ""}
     assert api.daily_request_limit == 5000
-    assert api.checked is False
+    assert api.checked is True          # owner check of 2026-12-01 (011 T051)
     assert api.source["disclaimer"] == DISCLAIMER
     ids = [d["id"] for d in api.source["documentation"]]
     assert ids == ["bricklink-api-price-guide", "bricklink-api-auth", "bricklink-api-errors",
@@ -37,7 +37,7 @@ def test_price_guide_url_and_snapshot_block():
     block = api.snapshot_block()
     assert list(block) == ["base_url", "endpoint", "documentation", "checked"]
     assert block["documentation"][0]["id"] == "bricklink-api-price-guide"
-    assert block["checked"] is False
+    assert block["checked"] is True
 
 
 def test_file_matches_the_contract_exactly(raw):
