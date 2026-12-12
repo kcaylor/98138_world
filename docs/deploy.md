@@ -1,7 +1,15 @@
 # Deploying 98138.world on Fly.io
 
-The site is one small Python service (`web/`, feature 008) in one Docker image. The image build
-installs the CLI library, downloads the pinned public datasets (~561 MB: ~10.8 MB for the
+The site is one small Python service (`web/`, feature 008) in one Docker image. **The site's files
+are built on the owner's machine and the deploy only ships them** (since 2026-12-12):
+`scripts/deploy.sh` builds `web/site-output` with the CLI library, then `fly deploy` uploads it and
+the `Dockerfile` copies it into the image with the service, after the service's start-up check. The
+build is skipped when nothing that affects the maps changed (the committed `cli/` tree, the
+prebuild code, the price snapshot), so a change to pages, styles or scripts deploys in minutes.
+`Dockerfile.from-source` keeps the earlier way, everything built on Fly's builder from the pinned
+sources ("Rebuilding from source" below).
+
+The site build installs the CLI library, downloads the pinned public datasets (~561 MB: ~10.8 MB for the
 first six maps, plus 385 MB of MOD17A3 NPP and 147 MB of MODIS-Aqua chlorophyll for `living-planet`,
 feature 012, plus 0.7 MB of GPCP and 17.8 MB of NSIDC sea ice in 60 files for `rainfall`, feature
 013; each checked by SHA-256 or, for the ERDDAP file, a content SHA-256), and prebuilds every
@@ -57,12 +65,14 @@ If the name is taken, pick another (for example `world-98138-site`), change `app
 ## 2. Deploy
 
 ```bash
-fly deploy --build-arg GIT_COMMIT=$(git rev-parse HEAD)
+scripts/deploy.sh                 # build web/site-output if needed, check it, fly deploy
 ```
 
-The build runs on Fly's remote builder (no local Docker needed) and takes a few minutes the first
-time. The `GIT_COMMIT` build argument is optional; it shows in the site footer and in
-`/manifest.json`. A first deploy of an app with an HTTP service allocates a shared IPv4 and a
+It needs a clean tree (commit first; the manifest records the commit the maps were built from,
+shown in the site footer), a Python with the CLI and web packages (`web/.venv`, or `PYTHON=...`),
+the git-ignored price snapshot (or `--no-prices`) and `fly auth login`. Options: `--build-only`,
+`--rebuild` (build even if nothing changed), `--no-prices`. The image is built on Fly's remote
+builder (no local Docker needed) from the uploaded context, about 300 MB with the built site. A first deploy of an app with an HTTP service allocates a shared IPv4 and a
 dedicated IPv6 address. Check:
 
 ```bash
@@ -126,10 +136,17 @@ once the `A`/`AAAA` records resolve to Fly.
 
 ## Updating the site
 
-Commit, then `fly deploy --build-arg GIT_COMMIT=$(git rev-parse HEAD)` (add the prices build
-argument from "Refreshing prices" to keep the price estimates). Every deploy rebuilds all
-variants from the pinned datasets; the files only change when the code, recipes or datasets do
-(timestamps inside JSON and PDFs aside).
+Commit, then `scripts/deploy.sh`. The maps are rebuilt only when the committed `cli/` tree,
+`web/src/web98138/{__init__,prebuild,catalog}.py` or the price snapshot changed; otherwise the
+previous `web/site-output` is shipped with the new pages and scripts (the footer then still names
+the commit the maps were built at).
+
+### Rebuilding from source
+
+`fly deploy --dockerfile Dockerfile.from-source --build-arg GIT_COMMIT=$(git rev-parse HEAD)
+--build-arg PREBUILD_PRICES="--prices cli/src/lego_image_processor/data/bricklink_price_guide.json"`
+builds everything on Fly's builder from the pinned sources (about 25 minutes: every dataset is
+downloaded and every variant rebuilt), as every deploy did before 2026-12-12.
 
 Useful: `fly logs` (startup and errors; access logs are off for privacy), `fly status`,
 `fly machine list`. To avoid cold starts set `min_machines_running = 1` in `fly.toml` and redeploy
@@ -161,11 +178,10 @@ op run --env-file bricklink.op.env -- poetry run lego-image-processor parts pric
 poetry run pytest tests/unit/prices/test_packaged_snapshot.py   # complete, covers every bundled recipe
 git status --short                                               # the snapshot must not appear
 cd ..
-fly deploy --build-arg GIT_COMMIT=$(git rev-parse HEAD) \
-  --build-arg PREBUILD_PRICES="--prices cli/src/lego_image_processor/data/bricklink_price_guide.json"
+scripts/deploy.sh                    # a new snapshot changes the build key: the site is rebuilt
 ```
 
-A deploy without that build argument builds the site with no price panel. The credentials never go
+`scripts/deploy.sh --no-prices` builds the site with no price panel. The credentials never go
 into the repository, the image or Fly secrets.
 
 To check the site build locally without the network:
@@ -176,7 +192,8 @@ snapshot, and the pages then say it is partial).
 ## Smoke test with Docker (optional, for anyone with Docker)
 
 ```bash
-docker build --platform linux/amd64 -t world-98138 --build-arg GIT_COMMIT=$(git rev-parse HEAD) .
+scripts/deploy.sh --build-only                         # web/site-output
+docker build --platform linux/amd64 -t world-98138 .
 docker run --rm world-98138 id                         # uid=10001(app)
 docker run --rm -d --name w98 -p 8080:8080 --memory 256m world-98138
 curl -fsS http://localhost:8080/healthz                 # {"status":"ok","variants":45,...}
@@ -187,5 +204,5 @@ docker image ls world-98138                             # runtime image size
 docker stop w98
 ```
 
-The build stage needs network access (PyPI and the two dataset URLs in
-`cli/src/lego_image_processor/data/datasets.json`).
+The image build needs network access to PyPI only; `Dockerfile.from-source` also downloads the
+datasets listed in `cli/src/lego_image_processor/data/datasets.json`.

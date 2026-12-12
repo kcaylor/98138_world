@@ -83,8 +83,11 @@ Jinja2, no cookies; works without JS, one first-party script since 015) has two 
 all 40 kit variants (8 maps × 5 combinations) (and, since 016, 5 Winkel tripel versions) with the CLI library (`build_map`, `write_preview`, `build_parts_list`, exports,
 `build_sheet_set`/`render_pdf`) plus `manifest.json` (sizes, SHA-256, tool and dataset versions,
 page data); the service (`web98138.app`, `WEB98138_SITE_DIR=DIR uvicorn web98138.app:app`) only
-serves that output and never imports `lego_image_processor`. The `Dockerfile` (two stages) runs the
-prebuild at image build time; `fly.toml` deploys app `world-98138`.
+serves that output and never imports `lego_image_processor`. Since 2026-12-12 the site is built locally
+and only shipped: `scripts/deploy.sh` builds `web/site-output` (skipped when the committed `cli/`
+tree, the prebuild code and the price snapshot are unchanged), then `fly deploy`; the `Dockerfile`
+copies it in with the service. `Dockerfile.from-source` (two stages) still builds everything on
+Fly's builder. `fly.toml` deploys app `world-98138`.
 
 ENSO maps (feature 009, see `specs/009-enso-sst-maps/`): recipes `ocean-el-nino` (ERSST v5 `ssta`,
 Dec 1997) and `ocean-la-nina` (Dec 1988) share one °C `bins` legend on the kit's nine ocean colors
@@ -127,9 +130,8 @@ prices, so the site shows only whole-map estimates, refreshed about weekly, with
 required notice (`prices/wording.py` ATTRIBUTION, verbatim; owner, 2026-12-01). Code: `prices/`
 (`parts` never imports it). Tests use the synthetic snapshot `cli/tests/fixtures/prices/` and
 mocked HTTP. The web prebuild needs a complete snapshot (`--prices FILE`, `--no-prices`,
-`--allow-partial-prices`); the Dockerfile defaults to `--no-prices` and a deploy with prices passes
-`--build-arg PREBUILD_PRICES="--prices cli/src/lego_image_processor/data/bricklink_price_guide.json"`
-(docs/deploy.md "Refreshing prices"). It writes
+`--allow-partial-prices`); `scripts/deploy.sh` passes the local snapshot (`--no-prices` to leave
+it out; `Dockerfile.from-source` defaults to `--no-prices`, docs/deploy.md "Refreshing prices"). It writes
 `variants[].estimates.full`/`.one_kit` and a top-level `prices` block into the manifest; map pages
 show both in whole dollars computed by the library.
 
@@ -253,7 +255,7 @@ gain one "Build it online" link, stripped by `kit_golden.strip_build_link` so th
   `scripts/prebuild.py`, `tests/` (offline; a session fixture prebuilds `official-31203` and
   `ocean-sst` from the CLI's dataset fixtures), pinned `requirements.txt` (runtime) and
   `requirements-build.txt` (CLI deps for the image build). `web/site-output/` is git-ignored.
-- `Dockerfile`, `.dockerignore`, `fly.toml` at the root (the build context needs `cli/` and `web/`).
+- `Dockerfile` (ships `web/site-output`), `Dockerfile.from-source`, `.dockerignore`, `fly.toml` at the root; `scripts/deploy.sh` builds and deploys.
 - `specs/NNN-name/`: Spec Kit artifacts for each feature.
 
 ### Working rules
