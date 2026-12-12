@@ -87,8 +87,13 @@ def normalise_entry(entry: Mapping[str, Any]) -> Dict[str, Any]:
     return e
 
 
+CREDIT = 'Made by <a href="https://github.com/kcaylor">Kelly Caylor</a>. '
+
+
 def normalise_page(html: str) -> str:
-    """A rendered page with asset tokens and the footer's build date and commit normalised."""
+    """A rendered page with asset tokens and the footer's build date and commit normalised, and
+    without the footer's maker credit (added 2026-12-12, after the golden file was written)."""
+    html = html.replace(CREDIT, "", 1)
     html = _ASSET.sub("?v=" + ASSET_TOKEN, html)
     return _BUILT.sub(r"Built <date> with lego-image-processor \1;", html)
 

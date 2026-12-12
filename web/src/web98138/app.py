@@ -26,7 +26,7 @@ from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Red
 from fastapi.templating import Jinja2Templates
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import COMBINATIONS, DISCLAIMER, REPO_URL, SITE_HOST, __version__
+from . import AUTHOR, AUTHOR_URL, COMBINATIONS, DISCLAIMER, REPO_URL, SITE_HOST, __version__
 from .catalog import DOWNLOAD_KINDS, KIT_TEMPLATE_ID, STICKER_IMAGES, STICKER_KINDS, Catalog
 
 PKG = Path(__file__).resolve().parent
@@ -103,7 +103,7 @@ def create_app(site_dir) -> FastAPI:
     env.filters["ext"] = _ext
     env.filters["usd"] = _usd
     env.filters["plural"] = _plural
-    env.globals.update(DISCLAIMER=DISCLAIMER, REPO_URL=REPO_URL, manifest=m,
+    env.globals.update(DISCLAIMER=DISCLAIMER, REPO_URL=REPO_URL, AUTHOR=AUTHOR, AUTHOR_URL=AUTHOR_URL, manifest=m,
                        asset_version=asset_version, arrangements=m["arrangements"],
                        role_label=ROLE_LABEL, part_labels=m.get("part_labels", {}),
                        download_kinds=DOWNLOAD_KINDS, catalog=catalog)

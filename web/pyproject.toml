@@ -6,7 +6,7 @@ build-backend = "poetry.core.masonry.api"
 name = "web98138"
 version = "0.1.0"
 description = "The 98138.world web site: pick a map, preview it, download the build files (feature 008). Not affiliated with or endorsed by The LEGO Group."
-authors = ["98138.world contributors"]
+authors = ["Kelly Caylor"]
 license = "MIT"
 readme = "README.md"
 packages = [{include = "web98138", from = "src"}]

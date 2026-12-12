@@ -120,3 +120,10 @@ def test_build_script_with_node(site_dir, tmp_path, map_id, c):
     assert out["kitLabelD"] == "E3" and out["kitLabelNone"] == "B1"
     assert out["status"] == ["place", "have", "swap"]
     assert out["done"] == [["A1", "B3"], [], []]
+
+
+@pytest.mark.parametrize("path", ["/", "/about", "/beth", "/maps/ocean-sst/A/build"])
+def test_footer_credits_the_maker(client, path):
+    import kit_golden
+
+    assert kit_golden.CREDIT in client.get(path).text
