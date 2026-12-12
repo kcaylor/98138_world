@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% set nav = 'maps' %}
+{% block title %}Build {{ map.title }} · {% if template %}{{ template.projection }}{% else %}Combination {{ combination }}{% endif %} · 98138.world{% endblock %}
+{% block description %}Online build instructions for the {{ map.title }} map, one 16 × 16 square at a time, for a phone, tablet or laptop.{% endblock %}
+{% block main %}
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Maps</a> <span aria-hidden="true">/</span> <a href="/maps/{{ map.id }}/{{ combination }}">{{ map.title }}</a> <span aria-hidden="true">/</span> <span>Build</span></nav>
+<h1>Build: {{ map.title }}</h1>
+<p class="lede">{% if template %}The {{ template.projection }} version, {% else %}Frames hung as combination {{ combination }} ({{ arrangement.centre }} in the centre), {% endif %}one square at a time: pick a square, place its studs color by color, tick it off. The printable build sheets have the same squares.</p>
+{% include "_builder.html" %}
+{% set sheets = variant.files.get('sheets-letter') %}{% if sheets %}
+<section class="panel" aria-labelledby="pdf-heading">
+  <h2 id="pdf-heading">Printable build sheets</h2>
+  <ul class="downloads">
+  {% for kind in ('sheets-letter', 'sheets-a4') %}{% set f = variant.files.get(kind) %}{% if f %}
+    <li><a href="/maps/{{ map.id }}/{{ combination }}/download/{{ kind }}" download="{{ f.filename }}"><span class="dl-name">{{ f.description }}</span><span class="dl-meta">{{ f | ext }} · {{ f.bytes | size }}</span></a></li>
+  {% endif %}{% endfor %}
+  </ul>
+  <p class="note">Print at 100% (no fit-to-page) and check the 100 mm scale bar. <a href="/maps/{{ map.id }}/{{ combination }}">Back to the map page</a> for parts lists and every other download.</p>
+</section>{% endif %}
+{% endblock %}

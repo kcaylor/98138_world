@@ -1,0 +1,57 @@
+{# Online build instructions (feature 019): one 16 x 16 square at a time, drawn by build.js from
+   the prebuilt cells.json. Include with: map, combination, template, kit_cells (url or none),
+   start ('used' | 'empty'), builder_mode ('build' | 'find'). #}
+{% set sheets = variant.files.get('sheets-letter') %}
+<section id="builder" class="panel builder" aria-labelledby="builder-heading"
+         data-cells="/maps/{{ map.id }}/{{ combination }}/cells.json"
+         {% if kit_cells %}data-kit-cells="{{ kit_cells }}" data-kit="1"{% else %}data-kit="0"{% endif %}
+         data-strips="{% if arrangement and not template %}{{ arrangement.strips }}{% endif %}"
+         data-store="{{ map.id }}/{{ combination }}" data-start="{{ start }}" data-mode="{{ builder_mode }}" hidden>
+  <h2 id="builder-heading">Build it square by square</h2>
+  <p class="bd-status note" role="status" aria-live="polite">Loading…</p>
+
+  <div class="bd-bar">
+    <div class="bd-mode" role="group" aria-label="What to do" hidden>
+      <button type="button" data-mode="build" aria-pressed="true">Build a square</button>
+      <button type="button" data-mode="find" aria-pressed="false">Find a square by its land</button>
+    </div>
+    <fieldset class="bd-start" hidden>
+      <legend>Starting from</legend>
+      <label><input type="radio" name="bd-start" value="empty"> empty squares</label>
+      <label><input type="radio" name="bd-start" value="used"> a used kit: land and Earth Blue shadow still on</label>
+    </fieldset>
+  </div>
+
+  <div class="bd-find" hidden>
+    <p>Each card shows what a used kit's square still carries: White land plates and Earth Blue shadow tiles. Hold one of your squares with its land the right way up (north at the top), find the card that matches, and tap it to see how to finish that square.</p>
+    <div class="bd-cards"></div>
+    <p class="note bd-find-note"></p>
+  </div>
+
+  <div class="bd-build">
+    <div class="bd-overview"><canvas role="img" aria-label="The whole board in 16 × 16 squares; tap a square to open it. Ticked squares are built."></canvas></div>
+    <p class="note">Tap a square on the board above, or step through them with the arrows (swipe on a phone; ← → on a keyboard).</p>
+    <div class="bd-square">
+      <div class="bd-nav">
+        <button type="button" class="bd-prev" aria-label="Previous square">←</button>
+        <h3 class="bd-label" aria-live="polite"></h3>
+        <button type="button" class="bd-next" aria-label="Next square">→</button>
+      </div>
+      <p class="bd-where note"></p>
+      <canvas role="img" aria-label="The current square, 16 × 16 studs, north at the top. Numbers count the studs from the top left."></canvas>
+      <p class="bd-notes"></p>
+      <p class="bd-hint note"></p>
+      <ul class="bd-legend" aria-label="Colors in this square"></ul>
+      <div class="bd-donebar">
+        <label class="bd-donelabel"><input type="checkbox" class="bd-done"> I've built this square</label>
+        <span class="bd-progress note"></span>
+        <button type="button" class="bd-reset">Clear ticks</button>
+      </div>
+      <p class="note">North is at the top. Ticks are saved in this browser only.</p>
+    </div>
+  </div>
+  <p class="note">{{ DISCLAIMER }}</p>
+</section>
+<p id="builder-fallback" class="note"></p>
+<noscript><p class="note">The online instructions need JavaScript. The build sheets (PDF) have every square{% if sheets %}: <a href="/maps/{{ map.id }}/{{ combination }}/download/sheets-letter">Letter</a>, <a href="/maps/{{ map.id }}/{{ combination }}/download/sheets-a4">A4</a>{% endif %}.</p></noscript>
+<script src="/static/build.js?v={{ asset_version }}" defer></script>

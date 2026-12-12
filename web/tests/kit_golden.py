@@ -115,6 +115,24 @@ def strip_template_nav(html: str, map_id: str, template_ids) -> str:
     return html
 
 
+def build_link(map_id: str, combination: str) -> "re.Pattern[str]":
+    """The "Build it online" link a map page gains (feature 019; map.html), with its Jinja
+    whitespace, so that removing it leaves main's page."""
+    return re.compile(r'<p class="build-cta"><a class="cta" href="/maps/' + re.escape(map_id) + "/"
+                      + re.escape(combination) + r'/build">[^\n]*</p>\n')
+
+
+def strip_build_link(html: str, map_id: str, combination: str) -> str:
+    """``html`` without the feature 019 build link; raises if it is there more than once. Main's
+    pages have none, so the golden file can still be written from an unmodified main; that every
+    kit page has one is tested in test_build_online.py."""
+    pattern = build_link(map_id, combination)
+    n = len(pattern.findall(html))
+    if n > 1:
+        raise AssertionError(f"/maps/{map_id}/{combination}: {n} build links, expected 1")
+    return pattern.sub("", html)
+
+
 def kit_stickers(stickers: Mapping[str, Any], map_id: str, template_ids) -> Dict[str, Any]:
     """A map row's ``stickers`` without its template variants' sets (feature 017, FR-020): the
     kit set as main's site has it. Raises if the kit set is missing, if a template variant has no
@@ -179,7 +197,8 @@ def site_digests(site_dir, name: str = "site") -> Dict[str, Any]:
                 r = client.get(path)
                 if r.status_code != 200:
                     raise AssertionError(f"{path}: HTTP {r.status_code}")
-                d[f"page {path}"] = page_digest(strip_template_nav(r.text, m["id"], tids))
+                d[f"page {path}"] = page_digest(strip_build_link(
+                    strip_template_nav(r.text, m["id"], tids), m["id"], c))
                 variants.append({"map": m["id"], "combination": c, "digests": d})
     doc = {"site": name, "maps": [m["id"] for m in manifest["maps"]],
            "part_labels": manifest.get("part_labels"), "map_rows": rows, "variants": variants}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% set nav = '' %}
+{% block title %}Happy birthday, {{ gift.name }}! · 98138.world{% endblock %}
+{% block description %}A birthday map for {{ gift.name }}: {{ map.title }}, with online build instructions.{% endblock %}
+{% block head_extra %}<meta name="robots" content="noindex">{% endblock %}
+{% block main %}
+<div class="bday-show" id="bday-show" data-name="{{ gift.name }}" data-key="98138-bday:{{ gift.slug }}" hidden>
+  <canvas class="bday-sky" aria-hidden="true"></canvas>
+  <div class="bday-message" role="dialog" aria-modal="true" aria-labelledby="bday-shout">
+    <p class="bday-shout" id="bday-shout"><span class="bday-line">Happy birthday,</span> <span class="bday-line bday-name">{{ gift.name }}!</span></p>
+    <p class="bday-sub">Your whole world, one tile at a time.</p>
+    <button type="button" class="bday-go">Let’s build it</button>
+  </div>
+</div>
+
+<section class="bday-hero">
+  <p class="bday-kicker">A birthday map</p>
+  <h1>Happy birthday, {{ gift.name }}!</h1>
+  <p class="lede">This is your World Map: <strong>{{ map.title | lower }}</strong>. {{ map.description }} {{ gift.intro }}</p>
+  <figure class="preview">
+    <img src="/maps/{{ map.id }}/{{ combination }}/preview.png" width="1280" height="800" class="stud-img" alt="Stud preview of the {{ map.title }} map, the one {{ gift.name }} is building">
+    <figcaption>What it will look like when it’s done: 10,240 studs, 128 × 80.</figcaption>
+  </figure>
+  <p><button type="button" class="bday-again" hidden>Fireworks again 🎆</button></p>
+</section>
+
+<section class="panel" aria-labelledby="how-heading">
+  <h2 id="how-heading">How to build it</h2>
+  <ol class="steps">
+    <li><strong>Sort the ocean tiles by color.</strong> Nine colors, coldest water (Earth Blue) to warmest (Vibrant Coral).</li>
+    <li><strong>Pick up a square and find it.</strong> Your squares still carry the kit's White land and its Earth Blue shadow tiles, and no two with land look alike. Open “Find a square by its land” below and tap the card that matches. Squares with no land are all alike: build any of them as any plain square.</li>
+    <li><strong>Fill it in, color by color.</strong> Tap a color under the square to see only where it goes. Faded studs are already on; a stud circled in red needs a different tile than the one there now.</li>
+    <li><strong>Tick it off</strong> and go to the next one. This page remembers your ticks on this device.</li>
+    <li><strong>Hang the three frames</strong> in order {{ arrangement.frames | join(" · ") }}: <a href="/maps/{{ map.id }}/{{ combination }}#hang-heading">how to hang them</a>.</li>
+  </ol>
+</section>
+
+{% include "_builder.html" %}
+
+<section class="panel" aria-labelledby="more-heading">
+  <h2 id="more-heading">Everything else</h2>
+  <ul class="downloads">
+  {% for kind in ('sheets-letter', 'sheets-a4', 'parts') %}{% set f = variant.files.get(kind) %}{% if f %}
+    <li><a href="/maps/{{ map.id }}/{{ combination }}/download/{{ kind }}" download="{{ f.filename }}"><span class="dl-name">{{ f.description }}</span><span class="dl-meta">{{ f | ext }} · {{ f.bytes | size }}</span></a></li>
+  {% endif %}{% endfor %}
+  </ul>
+  <p class="note">The <a href="/maps/{{ map.id }}/{{ combination }}">map's own page</a> has the parts list, the stickers for a name plaque and where the data comes from.</p>
+</section>
+<script src="/static/birthday.js?v={{ asset_version }}" defer></script>
+{% endblock %}
