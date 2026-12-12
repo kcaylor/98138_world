@@ -31,7 +31,20 @@ from .catalog import DOWNLOAD_KINDS, KIT_TEMPLATE_ID, STICKER_IMAGES, STICKER_KI
 
 PKG = Path(__file__).resolve().parent
 STATIC = {"style.css": "text/css; charset=utf-8", "favicon.svg": "image/svg+xml",
-          "palette.js": "text/javascript; charset=utf-8"}
+          "palette.js": "text/javascript; charset=utf-8",
+          "build.js": "text/javascript; charset=utf-8",       # feature 019: online instructions
+          "birthday.js": "text/javascript; charset=utf-8"}    # feature 019: gift pages
+# feature 019: the map the official design comes from; its cells.json tells the online
+# instructions what a used kit's squares still carry (White land, Earth Blue shadow)
+KIT_DESIGN_MAP = "official-31203"
+# feature 019: gift pages at /<slug>, each a map, a combination and how the builder starts
+GIFTS = {
+    "beth": {"slug": "beth", "name": "Beth", "map": "ocean-sst", "combination": "A",
+             "start": "used", "mode": "find",
+             "intro": ("Your kit came used: the White land plates and the Earth Blue coastline "
+                       "tiles are still on its squares, and the ocean tiles are yours to place. "
+                       "This page shows which square is which and where every tile goes.")},
+}
 FILE_CACHE = "public, max-age=86400"
 PAGE_CACHE = "public, max-age=300"
 SECURITY_HEADERS = {
@@ -170,6 +183,32 @@ def create_app(site_dir) -> FastAPI:
             return not_found(request)
         return serve(request, entry, catalog.sticker_file(map_id, template_id, kind), True)
 
+    def kit_cells(combination: str, template) -> Optional[str]:
+        """The official design's cells.json for this combination (feature 019), kit pages only."""
+        if template is not None or catalog.file_entry(KIT_DESIGN_MAP, combination, "cells") is None:
+            return None
+        return f"/maps/{KIT_DESIGN_MAP}/{combination}/cells.json"
+
+    def build_context(map_id: str, combination: str) -> Optional[Dict[str, Any]]:
+        entry = catalog.map(map_id)
+        if entry is None or catalog.file_entry(map_id, combination, "cells") is None:
+            return None
+        template = catalog.template(combination) if combination in entry.template_ids else None
+        if template is None and combination not in COMBINATIONS:
+            return None
+        return dict(map=entry, data=entry.data, variant=entry.variant(combination),
+                    combination=combination, template=template,
+                    arrangement=None if template is not None else catalog.arrangement(combination),
+                    kit_cells=kit_cells(combination, template))
+
+    # feature 019: online build instructions, one square at a time
+    @get("/maps/{map_id}/{combination}/build")
+    async def build_page(request: Request, map_id: str, combination: str):
+        ctx = build_context(map_id, combination)
+        if ctx is None:
+            return not_found(request)
+        return page(request, "build.html", start="empty", builder_mode="build", **ctx)
+
     @get("/maps/{map_id}/{combination}")
     async def map_page(request: Request, map_id: str, combination: str):
         entry = catalog.map(map_id)
@@ -209,6 +248,21 @@ def create_app(site_dir) -> FastAPI:
         if entry is None:
             return not_found(request)
         return serve(request, entry, catalog.file(map_id, combination, kind), True)
+
+    # feature 019: gift pages, e.g. /beth
+    def gift_page(gift: Dict[str, Any]):
+        async def handler(request: Request):
+            ctx = build_context(gift["map"], gift["combination"])
+            if ctx is None:
+                return not_found(request)
+            r = page(request, "birthday.html", gift=gift, start=gift["start"],
+                     builder_mode=gift["mode"] if ctx["kit_cells"] else "build", **ctx)
+            r.headers["x-robots-tag"] = "noindex"
+            return r
+        return handler
+
+    for slug, gift in GIFTS.items():
+        get(f"/{slug}")(gift_page(gift))
 
     @get("/manifest.json")
     async def manifest_json(request: Request):

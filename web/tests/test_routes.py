@@ -525,7 +525,7 @@ def test_kit_pages_change_only_by_the_winkel_link(golden_sites):
                 seen[m["id"]] = eligible
                 for comb in ("A", "B", "C"):
                     path = f"/maps/{m['id']}/{comb}"
-                    html = c.get(path).text
+                    html = kit_golden.strip_build_link(c.get(path).text, m["id"], comb)   # feature 019
                     want = golden[(name, m["id"], comb)][f"page {path}"]
                     links = kit_golden.template_nav_item(m["id"], TID).findall(html)
                     assert len(links) == (1 if eligible else 0), path

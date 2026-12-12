@@ -223,6 +223,15 @@ unmodified export of main 6f300dc, re-based once from 6038d9c with the project o
 were regenerated on each merge of main into 017 (T054's proof, in their tests' docstrings).
 Contracts: `specs/017-map-stickers/contracts/`.
 
+Online build instructions (feature 019, see `specs/019-build-online/spec.md`): every variant with a
+`cells.json` has `/maps/<map>/<C>/build` (template `_builder.html`, first-party
+`web/src/web98138/static/build.js`): the board in 40 squares of 16 × 16, one square at a time with
+a per-color legend, "starting from a used kit" (official-31203's cells: land plates and Earth Blue
+tiles already on, mismatches circled) and "find a square by its land" cards on kit variants; ticks
+in localStorage only. Gift pages are `GIFTS` in `web98138/app.py` (`/beth`: ocean-sst A, used kit,
+fireworks on first visit from `static/birthday.js`, noindex); QR codes in `docs/gifts/`. Map pages
+gain one "Build it online" link, stripped by `kit_golden.strip_build_link` so the goldens stay.
+
 1. **Python CLI** (`cli/`, package `lego_image_processor`), written to be released as open source.
 2. **Web application** (`web/`) on Fly.io at 98138.world. It calls the CLI library at build time and
    never duplicates its logic; the runtime image has no CLI dependencies.

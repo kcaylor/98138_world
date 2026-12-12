@@ -25,7 +25,8 @@
   </figure>{% if template %}
   <p class="note rehang-note">The frames of a curved map cannot be re-hung: this version hangs one way, frames 1·2·3 as built. Combinations A–E are the kit's own grid.</p>{% endif %}
 </section>
-
+{% if variant.files.cells %}<p class="build-cta"><a class="cta" href="/maps/{{ map.id }}/{{ combination }}/build">Build it online, square by square <span aria-hidden="true">→</span></a> <span class="note">No printer needed: step-by-step instructions for a phone, tablet or laptop.</span></p>
+{% endif %}
 {% if not template %}
 <section aria-labelledby="hang-heading" class="panel assembly">
   <h2 id="hang-heading">How to hang the frames <span class="sub">as combination {{ combination }}</span></h2>
