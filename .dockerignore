@@ -1,4 +1,5 @@
-# Keep the build context to what the Dockerfile needs: cli/ (package) and web/ (service).
+# Build context. Dockerfile (the deploy) needs web/ with web/site-output (built locally by
+# scripts/deploy.sh, PDFs included); Dockerfile.from-source needs cli/ and web/.
 .git
 **/.git
 **/.venv
@@ -9,9 +10,11 @@
 **/.coverage
 **/htmlcov
 **/*.egg-info
-**/*.pdf
 .DS_Store
-web/site-output
+web/site-output.new
+# never the kit instructions PDF or other PDFs outside the built site
+cli/**/*.pdf
+web/src/**/*.pdf
 demo-output
 cli/tests
 web/tests
