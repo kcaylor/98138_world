@@ -28,7 +28,7 @@
   <div class="wrap">
     {% block footer_extra %}{% endblock %}
     <p class="disclaimer"><strong>{{ DISCLAIMER }}</strong> LEGO is a trademark of the LEGO Group. Part and color numbers are given for buyers' convenience only.</p>
-    <p>Open source: <a href="{{ REPO_URL }}">{{ REPO_URL | replace("https://", "") }}</a>. No cookies, no trackers, no analytics.
+    <p>Made by <a href="{{ AUTHOR_URL }}">{{ AUTHOR }}</a>. Open source: <a href="{{ REPO_URL }}">{{ REPO_URL | replace("https://", "") }}</a>. No cookies, no trackers, no analytics.
     Built {{ manifest.generated_at[:10] }} with lego-image-processor {{ manifest.tools.lego_image_processor }}{% if manifest.tools.git_commit %} (commit {{ manifest.tools.git_commit[:7] }}){% endif %}; <a href="/manifest.json">build manifest</a>.</p>
   </div>
 </footer>

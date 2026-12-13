@@ -6,7 +6,8 @@ build-backend = "poetry.core.masonry.api"
 name = "lego-image-processor"
 version = "0.1.0"
 description = "A CLI tool that converts images to LEGO-compatible color palettes using advanced color quantization algorithms"
-authors = ["LEGO Image Processor Team"]
+authors = ["Kelly Caylor"]
+license = "MIT"
 readme = "README.md"
 packages = [{include = "lego_image_processor", from = "src"}]
 # Bundled map recipes (feature 004) ship with the package next to the JSON reference data.
